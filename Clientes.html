@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>🔍 Carteira de Clientes  - Acesso Restrito</title>
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+/>
+<!-- Incluir o SDK do Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --jcb-yellow: #ffc107;
+    --jcb-blue: #007bff;
+    --jcb-dark: #212529;
+    --light-gray: #f8f9fa;
+    --medium-gray: #e9ecef;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: var(--light-gray);
+    color: var(--jcb-dark);
+    overflow-x: hidden;
+  }
+  .container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .header {
+    background-color: var(--jcb-yellow);
+    color: var(--jcb-dark);
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  .header .logo {
+    display: flex;
+    align-items: center;
+    font-weight: bold;
+    font-size: 24px;
+  }
+  .header .logo img {
+    height: 40px;
+    margin-right: 10px;
+  }
+  .header-links a {
+    color: var(--jcb-dark);
+    text-decoration: none;
+    margin-left: 20px;
+    font-weight: 500;
+    transition: color 0.3s ease;
+  }
+  .header-links a:hover {
+    color: var(--jcb-blue);
+  }
+  .content {
+    flex-grow: 1;
+    padding: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+  /* --- Login Section --- */
+  .login-container {
+    display: flex;
+    width: 100%;
+    max-width: 1200px;
+    background-color: #fff;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    border-radius: 15px;
+    overflow: hidden;
+    animation: fadeIn 1s ease-in-out;
+  }
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .login-left {
+    flex: 1;
+    padding: 60px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .login-right {
+    flex: 1;
+    background: linear-gradient(
+        rgba(0, 0, 0, 0.7),
+        rgba(0, 0, 0, 0.7)
+      ),
+      url("./Nova pasta/Trator_JCB.jpg");
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    padding: 60px 40px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .login-right h2,
+  .login-right .tabs {
+    z-index: 1;
+    position: relative;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    background-color: var(--jcb-blue);
+    color: #fff;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    white-space: nowrap;
+    font-size: 14px;
+  }
+  .tab-btn.active {
+    background-color: var(--jcb-yellow);
+    color: var(--jcb-dark);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 8px rgba(0, 0, 0, 0.2);
+  }
+  .tab-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px rgba(0, 0, 0, 0.2);
+  }
+  .tab-content {
+    display: none;
+    z-index: 1;
+    position: relative;
+    width: 100%;
+    animation: fadeIn 0.5s ease-in-out;
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 15px;
+  }
+  .tab-content.active {
+    display: block;
+  }
+  .form-group {
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: var(--jcb-dark);
+  }
+  .login-right .form-group label {
+    color: white;
+  }
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid var(--medium-gray);
+    border-radius: 8px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+  }
+  .form-group input:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: var(--jcb-blue);
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+  }
+  .form-group i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+  }
+  .form-group.with-icon input {
+    padding-left: 40px;
+  }
+  .buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+  }
+  .buttons button,
+  .form-button {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 25px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  .btn-access {
+    background-color: var(--jcb-blue);
+    color: #fff;
+  }
+  .btn-access:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px rgba(0, 0, 0, 0.2);
+  }
+  .btn-support {
+    background-color: var(--medium-gray);
+    color: var(--jcb-dark);
+  }
+  .btn-support:hover {
+    background-color: #d1d5db;
+    transform: translateY(-2px);
+  }
+  .btn-info {
+    background-color: var(--jcb-yellow);
+    color: var(--jcb-dark);
+  }
+  .btn-info:hover {
+    background-color: #e0a800;
+    transform: translateY(-2px);
+  }
+  /* --- Dashboard Section --- */
+  .dashboard-section {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 1400px;
+    animation: slideInFromTop 0.8s ease-in-out;
+  }
+  @keyframes slideInFromTop {
+    from {
+      transform: translateY(-50px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  .dashboard-header {
+    background-color: #fff;
+    padding: 20px 40px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 10px;
+    margin-bottom: 20px;
+  }
+  .user-welcome {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--medium-gray);
+    background-color: var(--medium-gray);
+  }
+  .avatar-btn {
+    background: transparent;
+    border: 1px solid var(--medium-gray);
+    border-radius: 16px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .search-bar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    width: 100%;
+    max-width: 400px;
+  }
+  .search-bar input {
+    padding: 10px 15px;
+    border: 1px solid var(--medium-gray);
+    border-radius: 25px 0 0 25px;
+    flex-grow: 1;
+  }
+  .search-btn {
+    background-color: var(--jcb-blue);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 0 25px 25px 0;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  .search-btn:hover {
+    background-color: #0056b3;
+  }
+  .dashboard-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 20px;
+  }
+  .dashboard-tab-btn {
+    background-color: var(--light-gray);
+    border: 1px solid var(--medium-gray);
+    color: var(--jcb-dark);
+    padding: 12px 25px;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .dashboard-tab-btn.active {
+    background-color: var(--jcb-blue);
+    color: #fff;
+    border-color: var(--jcb-blue);
+  }
+  .dashboard-tab-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  .dashboard-content {
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    margin-top: 20px;
+    width: 100%;
+  }
+  .dashboard-tab-content {
+    display: none;
+  }
+  .dashboard-tab-content.active {
+    display: block;
+    animation: fadeIn 0.5s ease-in-out;
+  }
+  /* Estilo para o dropdown de clientes na Consulta */
+  #client-select {
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid var(--medium-gray);
+    font-size: 16px;
+    width: 100%;
+    max-width: 500px;
+    margin-bottom: 20px;
+  }
+  .client-info-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+  }
+  .client-card {
+    background-color: var(--medium-gray);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+    border-left: 5px solid var(--jcb-yellow);
+  }
+  .client-card:hover {
+    transform: translateY(-3px);
+    border-left: 5px solid var(--jcb-blue);
+  }
+  .client-card h3 {
+    margin-top: 0;
+    color: var(--jcb-blue);
+  }
+  .matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 30px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  }
+  .matrix-table th,
+  .matrix-table td {
+    border: 1px solid var(--medium-gray);
+    padding: 12px;
+    text-align: left;
+  }
+  .matrix-table th {
+    background-color: var(--jcb-dark);
+    color: #fff;
+  }
+  .matrix-table tr:nth-child(even) {
+    background-color: var(--light-gray);
+  }
+  .matrix-table tfoot td {
+    font-weight: bold;
+    background-color: #f1f1f1;
+    border-top: 3px solid var(--jcb-blue);
+  }
+  .footer {
+    background-color: var(--jcb-dark);
+    color: #fff;
+    text-align: center;
+    padding: 20px;
+    margin-top: auto;
+  }
+  .footer-content {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .footer a {
+    color: var(--jcb-yellow);
+    text-decoration: underline;
+  }
+  /* --- Modal --- */
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+  }
+  .modal-content {
+    background-color: white;
+    padding: 30px;
+    border-radius: 10px;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    animation: modalFadeIn 0.3s ease-out;
+  }
+  @keyframes modalFadeIn {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  .modal-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid var(--jcb-blue);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+  .logo-img {
+    max-width: 200px;
+    height: auto;
+  }
+  /* --- Global Loader --- */
+  .global-loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    backdrop-filter: blur(5px);
+  }
+  .global-loader-content {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    min-width: 200px;
+  }
+  .global-loader .loading {
+    width: 50px;
+    height: 50px;
+    border-width: 4px;
+    margin: 0 auto 15px;
+  }
+  /* --- Info Modal --- */
+  .info-content {
+    text-align: left;
+  }
+  .info-content h3 {
+    color: var(--jcb-blue);
+    margin-bottom: 15px;
+  }
+  .info-content p {
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .contact-info {
+    background-color: var(--light-gray);
+    padding: 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    border-left: 4px solid var(--jcb-yellow);
+  }
+  .whatsapp-link {
+    display: inline-block;
+    background: #25D366;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 25px;
+    text-decoration: none;
+    margin-top: 10px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+  }
+  .whatsapp-link:hover {
+    background: #128C7E;
+    transform: translateY(-2px);
+  }
+  /* --- Responsive --- */
+  @media (max-width: 768px) {
+    .login-container {
+      flex-direction: column;
+    }
+    .login-right {
+      padding: 30px 20px;
+    }
+    .login-left {
+      padding: 30px 20px;
+    }
+    .dashboard-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .search-bar {
+      max-width: 100%;
+    }
+    .dashboard-tabs {
+      justify-content: flex-start;
+    }
+    .tabs {
+      justify-content: center;
+    }
+    .tab-btn {
+      font-size: 12px;
+      padding: 8px 12px;
+    }
+    .client-info-cards {
+      grid-template-columns: 1fr;
+    }
+    .header .logo span {
+      font-size: 18px;
+    }
+    .buttons {
+      flex-direction: column;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">
+        <img src="./Nova Pasta/Imagem5 1.png" alt="JCB Logo" />
+        <span>🔍 Carteira de Clientes</span>
+      </div>
+      <div class="header-links">
+        <a href="#" id="logout-link" style="display: none;">Sair</a>
+      </div>
+    </div>
+
+    <!-- Login Section -->
+    <div id="login-section" class="content">
+      <div class="login-container">
+        <div class="login-left">
+          <img
+            src="./Nova Pasta/Imagem5 1.png"
+            alt="JCB Logo"
+            class="logo-img"
+            style="margin-bottom: 30px"
+          />
+          <h2>Autenticação Requerida</h2>
+          <div class="form-group with-icon">
+            <label for="username">Usuário</label>
+            <input type="text" id="username" placeholder="seu usuário" />
+            <i class="fas fa-user"></i>
+          </div>
+          <div class="form-group with-icon">
+            <label for="password">Senha</label>
+            <input
+              type="password"
+              id="password"
+              placeholder="digite sua senha..."
+            />
+            <i class="fas fa-lock"></i>
+          </div>
+          <div class="buttons">
+            <button id="login-btn" class="btn-access">
+              <span id="login-text">Acessar Sistema</span>
+              <span id="login-loading" class="loading" style="display: none"></span>
+            </button>
+            <button id="support-btn" class="btn-support">Suporte</button>
+            <button id="info-btn" class="btn-info">Informações</button>
+          </div>
+          <div
+            id="login-message"
+            style="margin-top: 15px; font-weight: bold; text-align: center"
+          ></div>
+        </div>
+        <div class="login-right">
+          <h2>Painel Administrativo</h2>
+          <div class="tabs">
+            <button class="tab-btn active" onclick="showTab(event, 'login')">Login</button>
+            <button class="tab-btn" onclick="showTab(event, 'register')">Cadastrar Usuário</button>
+            <button class="tab-btn" onclick="showTab(event, 'adjust-password')">Ajustar Senha</button>
+            <button class="tab-btn" onclick="showTab(event, 'exclude-user')">Excluir Usuário</button>
+          </div>
+
+          <!-- Register User Tab -->
+          <div id="register-tab" class="tab-content">
+            <div class="form-group">
+              <label for="reg-email">E-mail</label>
+              <input type="email" id="reg-email" placeholder="E-mail do usuário" />
+            </div>
+            <div class="form-group">
+              <label for="reg-user">Usuário</label>
+              <input type="text" id="reg-user" placeholder="Nome de usuário" />
+            </div>
+            <button class="form-button btn-access" onclick="registerUser()">
+              <span id="register-text">Cadastrar Usuário</span>
+              <span id="register-loading" class="loading" style="display: none"></span>
+            </button>
+            <div id="register-message" style="margin-top: 15px; font-weight: bold"></div>
+          </div>
+
+          <!-- Adjust Password Tab -->
+          <div id="adjust-password-tab" class="tab-content">
+            <div class="form-group">
+              <label for="password-user">Usuário</label>
+              <input type="text" id="password-user" placeholder="Nome de usuário" />
+            </div>
+            <div class="form-group">
+              <label for="new-password">Nova Senha</label>
+              <input type="password" id="new-password" placeholder="Nova senha" />
+            </div>
+            <button class="form-button btn-access" onclick="updatePassword()">
+              <span id="adjust-text">Atualizar Senha</span>
+              <span id="adjust-loading" class="loading" style="display: none"></span>
+            </button>
+            <div id="adjust-message" style="margin-top: 15px; font-weight: bold"></div>
+          </div>
+
+          <!-- Exclude User Tab -->
+          <div id="exclude-user-tab" class="tab-content">
+            <div class="form-group">
+              <label for="exclude-user-input">Usuário</label>
+              <input type="text" id="exclude-user-input" placeholder="Nome de usuário para exclusão" />
+            </div>
+            <button class="form-button btn-access" onclick="excludeUser()">Excluir Usuário</button>
+            <div id="exclude-message" style="margin-top: 15px; font-weight: bold"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboard-section" class="content" style="display: none">
+      <div class="dashboard-section">
+        <div class="dashboard-header">
+          <div>
+            <h2>Painel de Controle</h2>
+            <div class="user-welcome">
+              <img id="header-avatar" class="avatar" alt="Avatar" src="" onerror="this.src='https://ui-avatars.com/api/?name=User&background=ccc&color=333&size=64'" />
+              <p style="margin:0;">Bem-vindo, <span id="current-username">Usuário</span></p>
+              <button id="change-avatar-btn" class="avatar-btn" title="Atualizar foto">Atualizar foto</button>
+              <input id="header-avatar-input" type="file" accept="image/*" style="display:none" />
+            </div>
+          </div>
+          <div class="search-bar">
+            <input type="text" id="filter-input" placeholder="Buscar cliente por nome, CNPJ ou consultor..." />
+            <button class="search-btn" id="search-button">
+              <i class="fas fa-search"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="dashboard-tabs">
+          <button class="dashboard-tab-btn active" onclick="showDashboardTab(event, 'consult-client')">Consulta Cliente</button>
+          <button class="dashboard-tab-btn" onclick="showDashboardTab(event, 'register-client')">Cadastrar Cliente</button>
+          <button class="dashboard-tab-btn" onclick="showDashboardTab(event, 'adjust-client')">Ajustar Cliente</button>
+        </div>
+
+        <div class="dashboard-content">
+          <!-- Consult Client Tab -->
+          <div id="consult-client-tab" class="dashboard-tab-content active">
+            <h3>Consulta de Clientes</h3>
+            <select id="client-select">
+              <option value="">Selecione um cliente...</option>
+            </select>
+            <div id="consult-message" style="margin-top: 15px; font-weight: bold"></div>
+            <h4 id="selected-client-name">Selecione o Cliente para Consulta</h4>
+            <div id="client-info-cards" class="client-info-cards"></div>
+            <table id="client-matrix" class="matrix-table">
+              <thead>
+                <tr>
+                  <th>Nº Cliente</th>
+                  <th>Cliente</th>
+                  <th>Produto</th>
+                  <th>Série</th>
+                  <th>Categoria</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="5" id="category-totals">0 Categorias</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Register Client Tab -->
+          <div id="register-client-tab" class="dashboard-tab-content">
+            <h3>Cadastrar Novo Cliente</h3>
+            <div class="form-group">
+              <label for="reg-cliente-nome">Nome do Cliente</label>
+              <input type="text" id="reg-cliente-nome" placeholder="Nome completo do cliente" />
+            </div>
+            <div class="form-group">
+              <label for="reg-cliente-revenda">Revenda Localidade</label>
+              <input type="text" id="reg-cliente-revenda" placeholder="Revenda/localidade" />
+            </div>
+            <div class="form-group">
+              <label for="reg-cliente-pssr">PSSR Suporte</label>
+              <input type="text" id="reg-cliente-pssr" placeholder="PSSR de suporte" />
+            </div>
+            <div class="form-group">
+              <label for="reg-consultor">Consultor</label>
+              <input type="text" id="reg-consultor" placeholder="Nome do consultor" />
+            </div>
+            <div class="form-group">
+              <label for="reg-cnpj-cpf">CNPJ/CPF</label>
+              <input type="text" id="reg-cnpj-cpf" placeholder="CNPJ ou CPF" />
+            </div>
+            <div class="form-group">
+              <label for="reg-contato">Contato Cliente</label>
+              <input type="text" id="reg-contato" placeholder="Telefone de contato" />
+            </div>
+            <div class="form-group">
+              <label for="reg-cliente-num">Nº Cliente</label>
+              <input type="text" id="reg-cliente-num" placeholder="Número do cliente" />
+            </div>
+            <button class="form-button btn-access" onclick="registerClient()">
+              <span id="register-client-text">Cadastrar Cliente</span>
+              <span id="register-client-loading" class="loading" style="display: none"></span>
+            </button>
+            <div id="register-client-message" style="margin-top: 15px; font-weight: bold"></div>
+          </div>
+
+          <!-- Adjust Client Tab -->
+          <div id="adjust-client-tab" class="dashboard-tab-content">
+            <h3>Ajustar Dados do Cliente</h3>
+            <div class="form-group">
+              <label for="ajust-cliente-select">Selecionar Cliente</label>
+              <select id="ajust-cliente-select">
+                <option value="">Selecione um cliente para ajustar...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ajust-cliente-nome">Nome do Cliente</label>
+              <input type="text" id="ajust-cliente-nome" placeholder="Nome completo do cliente" />
+            </div>
+            <div class="form-group">
+              <label for="ajust-cliente-revenda">Revenda Localidade</label>
+              <input type="text" id="ajust-cliente-revenda" placeholder="Revenda/localidade" />
+            </div>
+            <div class="form-group">
+              <label for="ajust-cliente-pssr">PSSR Suporte</label>
+              <input type="text" id="ajust-cliente-pssr" placeholder="PSSR de suporte" />
+            </div>
+            <div class="form-group">
+              <label for="ajust-consultor">Consultor</label>
+              <input type="text" id="ajust-consultor" placeholder="Nome do consultor" />
+            </div>
+            <div class="form-group">
+              <label for="ajust-cnpj-cpf">CNPJ/CPF</label>
+              <input type="text" id="ajust-cnpj-cpf" placeholder="CNPJ ou CPF" />
+            </div>
+            <div class="form-group">
+              <label for="ajust-contato">Contato Cliente</label>
+              <input type="text" id="ajust-contato" placeholder="Telefone de contato" />
+            </div>
+            <div class="form-group">
+              <label for="ajust-cliente-num">Nº Cliente</label>
+              <input type="text" id="ajust-cliente-num" placeholder="Número do cliente" />
+            </div>
+            <button class="form-button btn-access" onclick="adjustClient()">
+              <span id="adjust-client-text">Atualizar Cliente</span>
+              <span id="adjust-client-loading" class="loading" style="display: none"></span>
+            </button>
+            <div id="adjust-client-message" style="margin-top: 15px; font-weight: bold"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Password Change Modal -->
+    <div id="password-change-modal" class="modal">
+      <div class="modal-content">
+        <h3>Alteração de Senha Obrigatória</h3>
+        <p>Por segurança, você precisa alterar sua senha antes de acessar o sistema.</p>
+        <div class="form-group">
+          <label for="new-user-password">Nova Senha</label>
+          <input type="password" id="new-user-password" placeholder="Mínimo 6 caracteres" />
+        </div>
+        <div class="form-group">
+          <label for="confirm-new-password">Confirmar Nova Senha</label>
+          <input type="password" id="confirm-new-password" placeholder="Digite novamente a senha" />
+        </div>
+        <div class="form-group">
+          <label for="profile-photo-input">Foto de perfil (opcional)</label>
+          <input type="file" id="profile-photo-input" accept="image/*" />
+        </div>
+        <div class="modal-buttons">
+          <button class="form-button btn-access" onclick="saveNewPassword()">
+            <span id="password-change-text">Salvar Nova Senha</span>
+            <span id="password-change-loading" class="loading" style="display: none"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info Modal -->
+    <div id="info-modal" class="modal">
+      <div class="modal-content">
+        <div class="info-content">
+          <h3>📞 Informações de Acesso</h3>
+          <p>Para problemas de acesso:</p>
+          
+          <div class="contact-info">
+            <p><strong>Entre em contato com o administrador do sistema:</strong></p>
+            <p><strong>Thiago Carmo</strong> – Especialista em Dados e Desenvolvedor</p>
+            <p>📞 (81) 99514-3900</p>
+            <a href="https://wa.me/5581995143900" target="_blank" class="whatsapp-link">
+              💬 Abrir WhatsApp
+            </a>
+          </div>
+
+          <p><strong>Horário de atendimento:</strong></p>
+          <p>Segunda a sexta: 8h às 18h</p>
+          <p>Sábado: 8h às 12h</p>
+        </div>
+        <div class="modal-buttons">
+          <button class="form-button btn-access" onclick="hideInfoModal()">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <div class="footer-content">
+        <p>© 2025 NORMAQ JCB - Todos os direitos reservados • Versão 3.0</p>
+        <p>Desenvolvido por Thiago Carmo – Especialista em Dados e Desenvolvedor • 📞 (81) 99514-3900</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== CONFIGURAÇÃO SUPABASE ==========
+    const SUPABASE_URL = 'https://wwerfiiqgjnhqxajssfo.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind3ZXJmaWlxZ2puaHF4YWpzc2ZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkyNTk3NDUsImV4cCI6MjA3NDgzNTc0NX0.UEH6eCSs6p_mWcZLmuE4Ic5ScZWw3X267rOARKUbJ-o';
+    
+    // Inicializar o cliente Supabase
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const AVATAR_BUCKET = 'avatars'; // configure este bucket como privado no Supabase
+    
+    const ADMIN_PASSWORD = "NMQ@2025";
+    
+    let currentUser = null; // { id, email, username? }
+    let allClientsData = [];
+    let currentUserAvatarPath = null; // caminho no storage (privado)
+
+    // ========== FUNÇÕES DE FORMATAÇÃO ==========
+    function formatarTelefone(numero) {
+        if (!numero) return "Não informado";
+        
+        // Remover tudo que não é número
+        const apenasNumeros = numero.toString().replace(/\D/g, '');
+        
+        // Se estiver em formato científico (5,58194E+11)
+        if (numero.toString().includes('E') || numero.toString().includes('e')) {
+            const numStr = numero.toString().replace(',', '.');
+            const numeroCompleto = parseFloat(numStr).toFixed(0);
+            const numerosLimpos = numeroCompleto.replace(/\D/g, '');
+            
+            if (numerosLimpos.length === 11) {
+                return `(${numerosLimpos.substring(0, 2)}) ${numerosLimpos.substring(2, 7)}-${numerosLimpos.substring(7)}`;
+            } else if (numerosLimpos.length === 10) {
+                return `(${numerosLimpos.substring(0, 2)}) ${numerosLimpos.substring(2, 6)}-${numerosLimpos.substring(6)}`;
+            } else {
+                return numerosLimpos;
+            }
+        }
+        
+        // Formatar números normais
+        if (apenasNumeros.length === 11) {
+            return `(${apenasNumeros.substring(0, 2)}) ${apenasNumeros.substring(2, 7)}-${apenasNumeros.substring(7)}`;
+        } else if (apenasNumeros.length === 10) {
+            return `(${apenasNumeros.substring(0, 2)}) ${apenasNumeros.substring(2, 6)}-${apenasNumeros.substring(6)}`;
+        } else {
+            return numero;
+        }
+    }
+
+    function formatarCNPJCPF(valor) {
+        if (!valor) return "Não informado";
+        
+        // Remover tudo que não é número
+        const apenasNumeros = valor.toString().replace(/\D/g, '');
+        
+        // Se estiver em formato científico
+        if (valor.toString().includes('E') || valor.toString().includes('e')) {
+            const vStr = valor.toString().replace(',', '.');
+            const numeroCompleto = parseFloat(vStr).toFixed(0);
+            const numerosLimpos = numeroCompleto.replace(/\D/g, '');
+            
+            if (numerosLimpos.length === 11) {
+                return `${numerosLimpos.substring(0, 3)}.${numerosLimpos.substring(3, 6)}.${numerosLimpos.substring(6, 9)}-${numerosLimpos.substring(9)} (CPF)`;
+            } else if (numerosLimpos.length === 14) {
+                return `${numerosLimpos.substring(0, 2)}.${numerosLimpos.substring(2, 5)}.${numerosLimpos.substring(5, 8)}/${numerosLimpos.substring(8, 12)}-${numerosLimpos.substring(12)} (CNPJ)`;
+            } else {
+                return numerosLimpos;
+            }
+        }
+        
+        // Formatar números normais
+        if (apenasNumeros.length === 11) {
+            return `${apenasNumeros.substring(0, 3)}.${apenasNumeros.substring(3, 6)}.${apenasNumeros.substring(6, 9)}-${apenasNumeros.substring(9)} (CPF)`;
+        } else if (apenasNumeros.length === 14) {
+            return `${apenasNumeros.substring(0, 2)}.${apenasNumeros.substring(2, 5)}.${apenasNumeros.substring(5, 8)}/${apenasNumeros.substring(8, 12)}-${apenasNumeros.substring(12)} (CNPJ)`;
+        } else {
+            return valor;
+        }
+    }
+
+    function extrairNumerosTelefone(numero) {
+        if (!numero) return "";
+        
+        // Se estiver em formato científico
+        if (numero.toString().includes('E') || numero.toString().includes('e')) {
+            const numStr = numero.toString().replace(',', '.');
+            const numeroCompleto = parseFloat(numStr).toFixed(0);
+            return numeroCompleto.replace(/\D/g, '');
+        }
+        
+        // Para números normais
+        return numero.toString().replace(/\D/g, '');
+    }
+
+    // ========== FUNÇÕES SUPABASE CORRIGIDAS ==========
+    async function supabaseQuery(table, method = 'select', data = null, filters = null) {
+        try {
+            console.log(`🔍 Executando ${method} na tabela ${table}`, { filters, data });
+
+            let result;
+
+            switch (method) {
+                case 'select':
+                    let query = supabase.from(table).select('*');
+                    
+                    // CORREÇÃO: Aplicar filtros corretamente
+                    if (filters) {
+                        Object.keys(filters).forEach(key => {
+                            const filterValue = filters[key];
+                            console.log(`🎯 Aplicando filtro: ${key} = ${filterValue}`);
+                            
+                            // Para filtros simples de igualdade
+                            if (typeof filterValue === 'string') {
+                                query = query.eq(key, filterValue);
+                            }
+                        });
+                    }
+                    
+                    result = await query;
+                    break;
+
+                case 'insert':
+                    result = await supabase.from(table).insert(data).select();
+                    break;
+
+                case 'update':
+                    let updateQuery = supabase.from(table).update(data);
+                    
+                    if (filters) {
+                        Object.keys(filters).forEach(key => {
+                            const filterValue = filters[key];
+                            updateQuery = updateQuery.eq(key, filterValue);
+                        });
+                    }
+                    
+                    result = await updateQuery.select();
+                    break;
+
+                case 'delete':
+                    let deleteQuery = supabase.from(table).delete();
+                    
+                    if (filters) {
+                        Object.keys(filters).forEach(key => {
+                            const filterValue = filters[key];
+                            deleteQuery = deleteQuery.eq(key, filterValue);
+                        });
+                    }
+                    
+                    result = await deleteQuery;
+                    break;
+
+                default:
+                    throw new Error(`Método ${method} não suportado`);
+            }
+
+            console.log(`✅ Resultado de ${table}.${method}:`, result);
+
+            if (result.error) {
+                throw new Error(result.error.message);
+            }
+
+            return { 
+                success: true, 
+                data: result.data 
+            };
+
+        } catch (error) {
+            console.error(`❌ Erro na consulta ${table}.${method}:`, error);
+            return { 
+                success: false, 
+                message: error.message 
+            };
+        }
+    }
+
+    // ========== API COM SUPABASE SDK CORRIGIDA ==========
+    async function callAPI(action, data = {}) {
+        console.log("📡 Executando:", action, data);
+
+        try {
+            switch (action) {
+                case "login":
+                    // Login por username: resolver email via RPC e autenticar
+                    const resolved = await resolveEmailByUsername(data.username);
+                    if (!resolved.success) {
+                        return { success: false, message: resolved.message || 'Usuário não encontrado' };
+                    }
+                    const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+                        email: resolved.email,
+                        password: data.password
+                    });
+                    if (signInError) {
+                        return { success: false, message: signInError.message };
+                    }
+                    const user = signInData.user;
+                    // buscar/garantir profile
+                    const { data: profile, error: profileErr } = await supabase
+                        .from('profiles')
+                        .select('id, username, avatar_path, must_change_password')
+                        .eq('id', user.id)
+                        .maybeSingle();
+                    if (profileErr) {
+                        console.warn('profile fetch error', profileErr);
+                    }
+                            return {
+                                success: true,
+                                user: { 
+                            id: user.id,
+                                    email: user.email,
+                            username: (profile && profile.username) || data.username || user.email
+                        },
+                        requiresPasswordChange: profile ? profile.must_change_password === true : false
+                    };
+
+                case "getClients":
+                    const clientsResult = await supabaseQuery('clientes', 'select');
+                    
+                    if (!clientsResult.success) {
+                        return { success: false, message: clientsResult.message };
+                    }
+                    
+                    console.log("📊 Clientes carregados:", clientsResult.data);
+                    
+                    // Buscar equipamentos para cada cliente
+                    const clientsWithEquipment = await Promise.all(
+                        clientsResult.data.map(async (cliente) => {
+                            const equipmentResult = await supabaseQuery('produtos', 'select', null, {
+                                'cliente': cliente.cliente
+                            });
+                            
+                            return {
+                                nome: cliente.cliente,
+                                consultor: cliente.novo_consultor,
+                                revenda: cliente.revenda,
+                                pssr: cliente.pssr,
+                                cnpj: cliente.cnpj_cpf,
+                                contato: cliente.contato,
+                                numero: cliente.numero_cliente,
+                                equipamentos: equipmentResult.success ? equipmentResult.data : []
+                            };
+                        })
+                    );
+                    
+                    console.log("✅ Clientes processados:", clientsWithEquipment.length);
+                    return { success: true, clients: clientsWithEquipment };
+
+                case "getEquipment":
+                    const equipmentResult = await supabaseQuery('produtos', 'select', null, {
+                        'cliente': data.clientName
+                    });
+                    
+                    if (equipmentResult.success) {
+                        const equipment = equipmentResult.data.map(produto => ({
+                            produto: produto.produto,
+                            serie: produto.serie,
+                            categoria: produto.categoria
+                        }));
+                        
+                        return { success: true, equipment: equipment };
+                    } else {
+                        return { success: true, equipment: [] };
+                    }
+
+                case "register":
+                    // Cadastro via Auth (cliente), com senha inicial e flag para troca de senha
+                    const tempPassword = data.tempPassword || 'NMQ@123';
+                    const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+                        email: data.email,
+                        password: tempPassword,
+                        options: { data: { username: data.username || null } }
+                    });
+                    if (signUpError) {
+                        return { success: false, message: signUpError.message };
+                    }
+                    const newUser = signUpData.user;
+                    if (newUser) {
+                        // cria/atualiza profile com must_change_password = true
+                        await supabase
+                          .from('profiles')
+                          .upsert({
+                              id: newUser.id,
+                              username: data.username || null,
+                              email: data.email || null,
+                              must_change_password: true
+                          }, { onConflict: 'id' });
+                    }
+                    return { success: true, message: `Usuário cadastrado! Senha provisória: ${tempPassword}` };
+
+                case "updatePassword":
+                    // Atualiza senha do usuário logado
+                    const { error: updErr } = await supabase.auth.updateUser({ password: data.newPassword });
+                    if (updErr) {
+                        return { success: false, message: updErr.message };
+                    }
+                    // marca no profile como já alterada
+                    await supabase.from('profiles').update({ must_change_password: false }).eq('id', data.userId);
+                    return { success: true, message: "Senha atualizada com sucesso!" };
+
+                case "excludeUser":
+                    const deleteResult = await supabaseQuery('usuarios', 'delete', null, {
+                        'usuario': data.user
+                    });
+                    
+                    if (deleteResult.success) {
+                        return { success: true, message: "Usuário excluído com sucesso!" };
+                    } else {
+                        return { success: false, message: deleteResult.message };
+                    }
+
+                case "registerClient":
+                    const newClientResult = await supabaseQuery('clientes', 'insert', {
+                        cliente: data.nome,
+                        novo_consultor: data.consultor,
+                        revenda: data.revenda,
+                        pssr: data.pssr,
+                        cnpj_cpf: data.cnpj,
+                        contato: data.contato,
+                        numero_cliente: data.numero
+                    });
+                    
+                    if (newClientResult.success) {
+                        return { success: true, message: "Cliente cadastrado com sucesso!" };
+                    } else {
+                        return { success: false, message: newClientResult.message };
+                    }
+
+                case "adjustClient":
+                    const adjustResult = await supabaseQuery('clientes', 'update', {
+                        cliente: data.nome,
+                        novo_consultor: data.consultor,
+                        revenda: data.revenda,
+                        pssr: data.pssr,
+                        cnpj_cpf: data.cnpj,
+                        contato: data.contato,
+                        numero_cliente: data.numero
+                    }, {
+                        'cliente': data.nomeOriginal
+                    });
+                    
+                    if (adjustResult.success) {
+                        return { success: true, message: "Cliente atualizado com sucesso!" };
+                    } else {
+                        return { success: false, message: adjustResult.message };
+                    }
+
+                default:
+                    return { success: false, message: `Ação ${action} não implementada` };
+            }
+        } catch (error) {
+            console.error('❌ Erro na API:', error);
+            return { success: false, message: error.message };
+        }
+    }
+
+    // ========== TESTE DE CONEXÃO ==========
+    async function testConnection() {
+        console.log("🔗 Testando conexão com Supabase...");
+        try {
+            const result = await supabaseQuery('usuarios', 'select');
+            if (result.success) {
+                console.log("✅ Conexão com Supabase: OK");
+                console.log("📊 Usuários na base:", result.data);
+                return true;
+            } else {
+                console.error("❌ Falha na conexão com Supabase:", result.message);
+                return false;
+            }
+        } catch (error) {
+            console.error("❌ Erro na conexão:", error);
+            return false;
+        }
+    }
+
+    // ========== FUNÇÃO DE LOGIN ==========
+    async function handleLogin() {
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value.trim();
+
+        if (!username || !password) {
+            showMessage("login-message", "Por favor, preencha usuário e senha.", "error");
+            return;
+        }
+
+        console.log("🔐 Tentando login com:", { username, password });
+
+        showLoading("login", true);
+        
+        try {
+            const result = await callAPI("login", { username, password });
+            console.log("📨 Resultado do login:", result);
+            
+            if (result.success) {
+                currentUser = result.user;
+                document.getElementById("current-username").textContent = currentUser.username || currentUser.email;
+                
+                if (result.requiresPasswordChange) {
+                    showPasswordModal();
+                } else {
+                    showDashboard();
+                    await loadUserAvatar();
+                }
+                showMessage("login-message", "Login realizado com sucesso!", "success");
+            } else {
+                console.error("❌ Erro no login:", result.message);
+                showMessage("login-message", result.message, "error");
+            }
+        } catch (error) {
+            console.error("❌ Erro no processo de login:", error);
+            showMessage("login-message", "Erro interno no sistema. Tente novamente.", "error");
+        } finally {
+            showLoading("login", false);
+        }
+    }
+
+    // ========== FUNÇÕES DE INTERFACE ==========
+    function verificarAcessoAdmin() {
+        const senha = prompt("🔐 Digite a senha de administrador:");
+        if (senha === ADMIN_PASSWORD) {
+            return true;
+        } else {
+            alert("❌ Senha de administrador incorreta!");
+            return false;
+        }
+    }
+
+    // Resolve email pelo username via RPC segura
+    async function resolveEmailByUsername(username) {
+        try {
+            const { data, error } = await supabase.rpc('resolve_email_by_username', { p_username: username });
+            if (error) {
+                console.error('RPC resolve_email_by_username erro:', error);
+                return { success: false, message: 'Usuário não encontrado' };
+            }
+            // A RPC retorna um array de linhas; pegar a primeira
+            const email = Array.isArray(data) ? (data[0] && data[0].email) : (data && data.email);
+            if (!email) {
+                return { success: false, message: 'Usuário não encontrado' };
+            }
+            return { success: true, email };
+        } catch (e) {
+            console.error('RPC exception:', e);
+            return { success: false, message: 'Falha ao validar usuário' };
+        }
+    }
+
+    // Controle das abas da tela de login
+    function showTab(event, tabName) {
+        event.preventDefault();
+
+        if (["register", "adjust-password", "exclude-user"].includes(tabName)) {
+            if (!verificarAcessoAdmin()) return;
+        }
+
+        document.querySelectorAll(".tab-content").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+
+        document.getElementById(tabName + "-tab").classList.add("active");
+        event.target.classList.add("active");
+    }
+
+    // Controle abas dashboard
+    function showDashboardTab(event, tabName) {
+        event.preventDefault();
+        if (["register-client", "adjust-client"].includes(tabName)) {
+            if (!verificarAcessoAdmin()) {
+                tabName = "consult-client";
+                document.querySelector("[onclick=\"showDashboardTab(event, 'consult-client')\"]")?.click();
+                return;
+            }
+        }
+        document.querySelectorAll(".dashboard-tab-content").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".dashboard-tab-btn").forEach((b) => b.classList.remove("active"));
+
+        document.getElementById(tabName + "-tab").classList.add("active");
+        event.target.classList.add("active");
+
+        if (tabName === "consult-client" || tabName === "adjust-client") loadClientData();
+    }
+
+    // --- Register, Update Password, Exclude User ---
+    async function registerUser() {
+        if (!verificarAcessoAdmin()) return;
+        const email = document.getElementById("reg-email").value.trim();
+        const username = document.getElementById("reg-user").value.trim();
+        
+        if (!email || !username) {
+            showMessage("register-message", "Preencha e-mail e usuário.", "error");
+            return;
+        }
+
+        showLoading("register", true);
+        const result = await callAPI("register", { email, username });
+        showLoading("register", false);
+
+        if (result.success) {
+            document.getElementById("reg-email").value = "";
+            document.getElementById("reg-user").value = "";
+            showMessage("register-message", result.message, "success");
+        } else {
+            showMessage("register-message", result.message, "error");
+        }
+    }
+
+    async function updatePassword() {
+        if (!verificarAcessoAdmin()) return;
+        const email = document.getElementById("password-user").value.trim();
+        const newPassword = document.getElementById("new-password").value;
+        if (!username || !newPassword) {
+            showMessage("adjust-message", "Preencha todos os campos.", "error");
+            return;
+        }
+
+        // AVISO: alterar senha de outro usuário exige Service Role no backend.
+        // No client (anon), não é possível. Mantemos aviso.
+        showLoading("adjust", true);
+        showLoading("adjust", false);
+        showMessage("adjust-message", "Alterar senha de terceiros requer backend com Service Role.", "error");
+    }
+
+    async function excludeUser() {
+        if (!verificarAcessoAdmin()) return;
+        const userToExclude = document.getElementById("exclude-user-input").value.trim();
+        if (!userToExclude) {
+            showMessage("exclude-message", "Digite o usuário para exclusão.", "error");
+            return;
+        }
+        if (confirm(`Tem certeza que deseja excluir o usuário: ${userToExclude}?`)) {
+            const result = await callAPI("excludeUser", { user: userToExclude });
+            showMessage("exclude-message", result.message, result.success ? "success" : "error");
+        }
+    }
+
+    async function saveNewPassword() {
+        const newPassword = document.getElementById("new-user-password").value;
+        const confirmPassword = document.getElementById("confirm-new-password").value;
+        const profileFileInput = document.getElementById("profile-photo-input");
+        const profileFile = profileFileInput && profileFileInput.files && profileFileInput.files[0] ? profileFileInput.files[0] : null;
+        if (!newPassword || newPassword.length < 6) {
+            alert("A nova senha deve ter no mínimo 6 caracteres.");
+            return;
+        }
+        if (newPassword !== confirmPassword) {
+            alert("As senhas não coincidem.");
+            return;
+        }
+
+        showLoading("password-change", true);
+        const result = await callAPI("updatePassword", { 
+            userId: currentUser.id,
+            newPassword: newPassword 
+        });
+        // Se senha atualizada, tentar upload da foto caso fornecida
+        let uploadOk = true;
+        if (result.success && profileFile) {
+            try {
+                const upload = await uploadProfilePhoto(profileFile);
+                if (!upload.success) uploadOk = false;
+            } catch (e) {
+                console.error('Erro ao enviar foto no primeiro login:', e);
+                uploadOk = false;
+            }
+        }
+        showLoading("password-change", false);
+
+        if (result.success) {
+            alert("✅ Senha alterada com sucesso! Você será redirecionado.");
+            hidePasswordModal();
+            showDashboard();
+            await loadUserAvatar();
+            if (!uploadOk && profileFile) {
+                alert('Sua senha foi alterada, mas houve um problema ao enviar a foto. Você pode tentar novamente pelo botão "Atualizar foto" no cabeçalho.');
+            }
+        } else {
+            alert("Erro ao alterar senha: " + result.message);
+        }
+    }
+
+    // ========== PERFIL/AVATAR ==========
+    async function uploadProfilePhoto(file) {
+        if (!currentUser || !currentUser.id) {
+            return { success: false, message: 'Usuário não autenticado.' };
+        }
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+        const path = `${currentUser.id}/${Date.now()}.${ext}`; // auth.uid() == currentUser.id
+        const { data, error } = await supabase.storage.from(AVATAR_BUCKET).upload(path, file, {
+            cacheControl: '3600',
+            upsert: true,
+        });
+        if (error) {
+            console.error('Upload avatar erro:', error);
+            return { success: false, message: error.message };
+        }
+        currentUserAvatarPath = path;
+        // salvar caminho no profiles
+        await supabase.from('profiles').update({ avatar_path: path }).eq('id', currentUser.id);
+        const signedUrl = await createAvatarSignedUrl(path);
+        if (signedUrl) {
+            setHeaderAvatar(signedUrl);
+        }
+        return { success: true, path };
+    }
+
+    async function createAvatarSignedUrl(path) {
+        const { data, error } = await supabase.storage.from(AVATAR_BUCKET).createSignedUrl(path, 60 * 60 * 24 * 7); // 7 dias
+        if (error) {
+            console.error('Erro ao criar signed URL:', error);
+            return null;
+        }
+        return data.signedUrl;
+    }
+
+    function setHeaderAvatar(url) {
+        const img = document.getElementById('header-avatar');
+        if (img) {
+            img.src = url || 'https://ui-avatars.com/api/?name=User&background=ccc&color=333&size=64';
+        }
+    }
+
+    async function loadUserAvatar() {
+        if (!currentUser) return;
+        try {
+            // ler caminho salvo no profiles
+            const { data, error } = await supabase.from('profiles').select('avatar_path').eq('id', currentUser.id).maybeSingle();
+            if (!error && data && data.avatar_path) {
+                const path = data.avatar_path;
+                currentUserAvatarPath = path;
+                const url = await createAvatarSignedUrl(path);
+                setHeaderAvatar(url);
+                return;
+            }
+            // fallback: tenta buscar último arquivo do diretório do usuário (se existir)
+            const { data: listData } = await supabase.storage.from(AVATAR_BUCKET).list(`${currentUser.id}`, { sortBy: { column: 'name', order: 'desc' }, limit: 1 });
+            if (listData && listData.length > 0) {
+                const path = `${currentUser.id}/${listData[0].name}`;
+                currentUserAvatarPath = path;
+                const url = await createAvatarSignedUrl(path);
+                setHeaderAvatar(url);
+                return;
+            }
+            setHeaderAvatar(null);
+        } catch (e) {
+            console.warn('Não foi possível carregar o avatar do usuário.', e);
+            setHeaderAvatar(null);
+        }
+    }
+
+    // --- Clientes ---
+    async function loadClientData() {
+        showLoading('global', true);
+        
+        const result = await callAPI("getClients");
+        
+        if (!result.success) {
+            console.error("Erro ao carregar clientes:", result.message);
+            showMessage("consult-message", "Erro ao carregar clientes.", "error");
+        } else {
+            allClientsData = result.clients;
+            console.log("✅ Clientes carregados da base CLIENTES:", allClientsData.length);
+        }
+        
+        const clientSelect = document.getElementById("client-select");
+        const ajustClientSelect = document.getElementById("ajust-cliente-select");
+
+        clientSelect.innerHTML = '<option value="">Selecione um cliente...</option>';
+        if (ajustClientSelect) 
+            ajustClientSelect.innerHTML = '<option value="">Selecione um cliente para ajustar...</option>';
+
+        // Ordenar clientes por nome
+        allClientsData.sort((a, b) => a.nome.localeCompare(b.nome));
+        
+        // Adicionar TODOS os clientes ao dropdown
+        allClientsData.forEach((client) => {
+            if (client.nome && client.nome !== "Não informado" && client.nome !== "") {
+                clientSelect.appendChild(new Option(client.nome, client.nome));
+                if (ajustClientSelect) ajustClientSelect.appendChild(new Option(client.nome, client.nome));
+            }
+        });
+
+        console.log(`📋 Dropdown populado com ${allClientsData.length} clientes`);
+        initializeFilter(allClientsData);
+        showLoading('global', false);
+    }
+
+    function initializeFilter(clients) {
+        const filterInput = document.getElementById("filter-input");
+        const searchBtn = document.getElementById("search-button");
+        const clientSelect = document.getElementById("client-select");
+
+        function applyFilter() {
+            const filterValue = filterInput.value.toLowerCase().trim();
+            if (!filterValue) {
+                displayFilteredResults(clients, null);
+                return;
+            }
+            const filteredClients = clients.filter(
+                (client) =>
+                    client.nome.toLowerCase().includes(filterValue) ||
+                    (client.cnpj ?? "").toLowerCase().includes(filterValue) ||
+                    (client.consultor ?? "").toLowerCase().includes(filterValue)
+            );
+            displayFilteredResults(filteredClients, filterValue);
+        }
+
+        searchBtn.addEventListener("click", applyFilter);
+        filterInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") applyFilter();
+        });
+        
+        // Evento change para quando selecionar cliente no dropdown
+        clientSelect.addEventListener("change", function () {
+            console.log("🎯 Cliente selecionado no dropdown:", this.value);
+            if (this.value) {
+                filterInput.value = "";
+                displayClientInfo(this.value);
+            } else {
+                clearClientDisplay();
+            }
+        });
+    }
+
+    function displayFilteredResults(filteredClients, filterValue) {
+        const clientInfoCards = document.getElementById("client-info-cards");
+        const selectedClientNameElement = document.getElementById("selected-client-name");
+
+        clientInfoCards.innerHTML = "";
+        document.getElementById("client-matrix").querySelector("tbody").innerHTML = "";
+        document.getElementById("category-totals").textContent = "";
+
+        if (filteredClients.length === 0) {
+            selectedClientNameElement.textContent = `Nenhum resultado para: "${filterValue || "seleção"}"`;
+            clientInfoCards.innerHTML = `
+                <div class="client-card" style="grid-column: 1 / -1; text-align: center;">
+                    <h3>🔍 Nenhum cliente encontrado</h3>
+                    <p>Verifique o termo de busca ou tente o dropdown.</p>
+                </div>
+            `;
+            return;
+        }
+
+        if (filteredClients.length === 1 && filterValue !== null) {
+            const client = filteredClients[0];
+            selectedClientNameElement.textContent = `Detalhes de: ${client.nome}`;
+            displayClientInfo(client.nome);
+            return;
+        }
+
+        selectedClientNameElement.textContent = `Resultados da busca (${filteredClients.length} clientes encontrados):`;
+
+        filteredClients.forEach((client) => {
+            const infoCard = document.createElement("div");
+            infoCard.className = "client-card";
+            infoCard.style.cursor = "pointer";
+            infoCard.onclick = function () {
+                document.getElementById("client-select").value = client.nome;
+                displayClientInfo(client.nome);
+            };
+            infoCard.innerHTML = `
+                <h3>${client.nome}</h3>
+                <p><strong>CNPJ/CPF:</strong> ${formatarCNPJCPF(client.cnpj)}</p>
+                <p><strong>Consultor:</strong> ${client.consultor || "N/A"}</p>
+                <p style="color: var(--jcb-blue); margin-top: 10px;">
+                    <i class="fas fa-mouse-pointer"></i> Clique para ver detalhes e equipamentos
+                </p>
+            `;
+            clientInfoCards.appendChild(infoCard);
+        });
+    }
+
+    function clearClientDisplay() {
+        document.getElementById("selected-client-name").textContent = "Selecione o Cliente para Consulta";
+        document.getElementById("client-info-cards").innerHTML = "";
+        document.getElementById("client-matrix").querySelector("tbody").innerHTML = "";
+        document.getElementById("category-totals").textContent = "0 Categorias";
+    }
+
+    // Função para exibir informações do cliente
+    async function displayClientInfo(clientName) {
+        console.log("🎯 Exibindo informações para:", clientName);
+        clearClientDisplay();
+
+        const client = allClientsData.find((c) => c.nome === clientName);
+
+        if (!client) {
+            console.log("❌ Cliente não encontrado no allClientsData:", clientName);
+            clearClientDisplay();
+            document.getElementById("selected-client-name").textContent = `Cliente "${clientName}" não encontrado.`;
+            return;
+        }
+
+        document.getElementById("selected-client-name").textContent = `Detalhes de: ${client.nome}`;
+
+        // Buscar equipamentos específicos deste cliente na base PRODUTOS
+        const equipmentResult = await callAPI("getEquipment", { clientName });
+
+        if (equipmentResult.success) {
+            console.log("✅ Equipamentos carregados da base PRODUTOS:", equipmentResult.equipment);
+            updateClientUI(client, equipmentResult.equipment);
+        } else {
+            console.log("❌ Erro ao buscar equipamentos:", equipmentResult.message);
+            updateClientUI(client, []);
+        }
+    }
+
+    // CORREÇÃO: Função para atualizar a interface do cliente COM CARD DO WHATSAPP
+    function updateClientUI(client, equipment) {
+        const clientInfoCards = document.getElementById("client-info-cards");
+        const clientMatrixBody = document.getElementById("client-matrix").querySelector("tbody");
+        const categoryTotalsElement = document.getElementById("category-totals");
+
+        clientInfoCards.innerHTML = "";
+        clientMatrixBody.innerHTML = "";
+
+        // Criar cards de informações - TODOS OS DADOS VÊM DA BASE CLIENTES
+        const cardsData = [
+            {
+                title: "Responsáveis",
+                items: [
+                    { label: "Consultor", value: client.consultor || "Não informado" },
+                    { label: "Revenda Localidade", value: client.revenda || "Não informado" },
+                    { label: "PSSR Suporte", value: client.pssr || "Não informado" },
+                ],
+            },
+            {
+                title: "Identificação",
+                items: [
+                    { label: "Nº Cliente", value: client.numero || "Não informado" },
+                    { label: "CNPJ/CPF", value: formatarCNPJCPF(client.cnpj) },
+                    { label: "Contato Cliente", value: formatarTelefone(client.contato) },
+                ],
+            },
+        ];
+
+        cardsData.forEach((card) => {
+            const infoCard = document.createElement("div");
+            infoCard.className = "client-card";
+            infoCard.style.borderLeftColor = "var(--jcb-yellow)";
+            infoCard.innerHTML =
+                `<h3>${card.title}</h3>` +
+                card.items
+                    .map((item) => `<p><strong>${item.label}:</strong> ${item.value}</p>`)
+                    .join("");
+            clientInfoCards.appendChild(infoCard);
+        });
+
+        // CORREÇÃO: Card do WhatsApp - SEMPRE APARECE, mesmo se não tiver contato
+        const telefoneFormatado = formatarTelefone(client.contato);
+        const telefoneNumeros = extrairNumerosTelefone(client.contato);
+        
+        const whatsappCard = document.createElement("div");
+        whatsappCard.className = "client-card";
+        whatsappCard.style.borderLeftColor = "#25D366";
+        
+        // Validar formatos: 11 dígitos (DDD+celular 9d) ou 13 dígitos começando por 55
+        const isBrLocal = telefoneNumeros.length === 11 || telefoneNumeros.length === 10; // DDD + telefone
+        const isBrIntl = telefoneNumeros.startsWith('55') && (telefoneNumeros.length === 12 || telefoneNumeros.length === 13);
+        if (telefoneNumeros && (isBrLocal || isBrIntl)) {
+            const fullIntl = isBrIntl ? telefoneNumeros : `55${telefoneNumeros}`;
+            // Se tem telefone válido, mostra o botão do WhatsApp
+            whatsappCard.innerHTML = `
+                <h3>📞 Contato WhatsApp</h3>
+                <p><strong>Contato:</strong> ${telefoneFormatado}</p>
+                <a href="https://wa.me/${fullIntl}"
+                   target="_blank" 
+                   style="display:inline-flex;align-items:center;gap:8px;background:#25D366;color:white;padding:10px 18px;border-radius:28px;text-decoration:none;margin-top:12px;font-weight:600;">
+                   <span style="display:inline-block;width:10px;height:10px;background:white;border-radius:50%;"></span>
+                   Abrir WhatsApp
+                </a>
+            `;
+        } else {
+            // Se não tem telefone válido, mostra mensagem
+            whatsappCard.innerHTML = `
+                <h3>📞 Contato WhatsApp</h3>
+                <p><strong>Contato:</strong> ${telefoneFormatado}</p>
+                <p style="color: #666; font-style: italic; margin-top: 10px;">
+                    Número de telefone inválido para WhatsApp
+                </p>
+            `;
+        }
+        clientInfoCards.appendChild(whatsappCard);
+
+        // Processar equipamentos da base PRODUTOS
+        if (!equipment || equipment.length === 0) {
+            clientMatrixBody.innerHTML = `
+                <tr>
+                    <td colspan="5" style="text-align:center; color: #666; padding: 40px;">
+                        <i class="fas fa-info-circle" style="font-size: 24px; margin-bottom: 10px; display: block;"></i> 
+                        Nenhum equipamento cadastrado para este cliente
+                    </td>
+                </tr>
+            `;
+            categoryTotalsElement.textContent = "0 Categorias";
+            return;
+        }
+
+        const categoryCount = {};
+
+        // Adicionar equipamentos na tabela - DADOS DA BASE PRODUTOS
+        equipment.forEach((eq, index) => {
+            const cat = eq.categoria || "Sem Categoria";
+            categoryCount[cat] = (categoryCount[cat] || 0) + 1;
+
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${client.numero || "N/A"}</td> <!-- Da base CLIENTES -->
+                <td>${client.nome}</td> <!-- Da base CLIENTES -->
+                <td>${eq.produto || "N/A"}</td> <!-- Da base PRODUTOS -->
+                <td>${eq.serie || "N/A"}</td> <!-- Da base PRODUTOS -->
+                <td>
+                    <span class="equipment-badge" style="
+                        background: ${getCategoryColor(cat)};
+                        color: white; padding: 4px 8px; border-radius: 12px; font-size: 12px; display: inline-block;
+                    ">${cat}</span> <!-- Da base PRODUTOS -->
+                </td>
+            `;
+            clientMatrixBody.appendChild(row);
+        });
+
+        // Calcular totais por categoria
+        const totalStrings = Object.entries(categoryCount)
+            .map(([cat, count]) => `${cat} ${count.toString().padStart(2, "0")}`)
+            .join(" - ");
+
+        categoryTotalsElement.textContent = totalStrings || "0 Categorias";
+    }
+
+    function getCategoryColor(categoria) {
+        const colors = {
+            BHL: "#dc3545",
+            TH: "#28a745",
+            CPTN: "#007BFF",
+            "Equipamento Pesado": "#dc3545",
+            "Equipamento Leve": "#28a745",
+            Acessórios: "#ffc107",
+            Peças: "#007BFF",
+            "Sem Categoria": "#6c757d",
+        };
+        return colors[categoria] || "#6c757d";
+    }
+
+    // --- Cadastro e Ajuste Cliente ---
+    async function registerClient() {
+        if (!verificarAcessoAdmin()) return;
+        
+        const nome = document.getElementById("reg-cliente-nome").value.trim();
+        const revenda = document.getElementById("reg-cliente-revenda").value;
+        const pssr = document.getElementById("reg-cliente-pssr").value;
+        const consultor = document.getElementById("reg-consultor").value;
+        const cnpj = document.getElementById("reg-cnpj-cpf").value.trim();
+        const contato = document.getElementById("reg-contato").value.trim();
+        const numero = document.getElementById("reg-cliente-num").value.trim();
+
+        if (!nome) {
+            showMessage("register-client-message", "Nome do cliente é obrigatório.", "error");
+            return;
+        }
+
+        showLoading("register-client", true);
+        const result = await callAPI("registerClient", {
+            nome, revenda, pssr, consultor, cnpj, contato, numero
+        });
+        showLoading("register-client", false);
+
+        if (result.success) {
+            // Limpar formulário
+            document.getElementById("reg-cliente-nome").value = "";
+            document.getElementById("reg-cliente-revenda").value = "";
+            document.getElementById("reg-cliente-pssr").value = "";
+            document.getElementById("reg-consultor").value = "";
+            document.getElementById("reg-cnpj-cpf").value = "";
+            document.getElementById("reg-contato").value = "";
+            document.getElementById("reg-cliente-num").value = "";
+            
+            showMessage("register-client-message", result.message, "success");
+            // Recarregar lista de clientes
+            loadClientData();
+        } else {
+            showMessage("register-client-message", result.message, "error");
+        }
+    }
+    
+    async function adjustClient() {
+        if (!verificarAcessoAdmin()) return;
+        
+        const nomeOriginal = document.getElementById("ajust-cliente-select").value;
+        const nome = document.getElementById("ajust-cliente-nome").value.trim();
+        const revenda = document.getElementById("ajust-cliente-revenda").value;
+        const pssr = document.getElementById("ajust-cliente-pssr").value;
+        const consultor = document.getElementById("ajust-consultor").value;
+        const cnpj = document.getElementById("ajust-cnpj-cpf").value.trim();
+        const contato = document.getElementById("ajust-contato").value.trim();
+        const numero = document.getElementById("ajust-cliente-num").value.trim();
+
+        if (!nomeOriginal || !nome) {
+            showMessage("adjust-client-message", "Selecione um cliente e preencha o nome.", "error");
+            return;
+        }
+
+        showLoading("adjust-client", true);
+        const result = await callAPI("adjustClient", {
+            nomeOriginal, nome, revenda, pssr, consultor, cnpj, contato, numero
+        });
+        showLoading("adjust-client", false);
+
+        if (result.success) {
+            showMessage("adjust-client-message", result.message, "success");
+            // Recarregar lista de clientes
+            loadClientData();
+        } else {
+            showMessage("adjust-client-message", result.message, "error");
+        }
+    }
+    
+    function loadClientDetailsForAdjust(clientName) {
+        const client = allClientsData.find((c) => c.nome === clientName);
+        if (client) {
+            document.getElementById("ajust-cliente-nome").value = client.nome || "";
+            document.getElementById("ajust-cliente-revenda").value = client.revenda || "";
+            document.getElementById("ajust-cliente-pssr").value = client.pssr || "";
+            document.getElementById("ajust-consultor").value = client.consultor || "";
+            document.getElementById("ajust-cnpj-cpf").value = client.cnpj || "";
+            document.getElementById("ajust-contato").value = client.contato || "";
+            document.getElementById("ajust-cliente-num").value = client.numero || "";
+        }
+    }
+
+    // --- Interface control ---
+    function showPasswordModal() {
+        document.getElementById("password-change-modal").style.display = "flex";
+    }
+    
+    function hidePasswordModal() {
+        document.getElementById("password-change-modal").style.display = "none";
+    }
+    
+    function showInfoModal() {
+        document.getElementById("info-modal").style.display = "flex";
+    }
+    
+    function hideInfoModal() {
+        document.getElementById("info-modal").style.display = "none";
+    }
+    
+    function showDashboard() {
+        document.getElementById("login-section").style.display = "none";
+        document.getElementById("dashboard-section").style.display = "flex";
+        document.getElementById("logout-link").style.display = "block";
+        loadClientData();
+        showDashboardTab({ preventDefault: () => {} }, "consult-client");
+    }
+    
+    function showLogin() {
+        document.getElementById("dashboard-section").style.display = "none";
+        document.getElementById("login-section").style.display = "flex";
+        document.getElementById("logout-link").style.display = "none";
+        document.getElementById("username").value = "";
+        document.getElementById("password").value = "";
+        currentUser = null;
+        const existingLoader = document.getElementById('global-loader');
+        if (existingLoader) existingLoader.remove();
+    }
+    
+    async function logout() {
+        try { await supabase.auth.signOut(); } catch (e) { console.warn('signOut falhou', e); }
+        currentUser = null;
+        showLogin();
+    }
+    
+    function showLoading(type, show = true) {
+        if (type === 'global') {
+            // Evitar mostrar loader global antes de autenticar
+            if (!currentUser) return;
+            const existingLoader = document.getElementById('global-loader');
+            if (show) {
+                if (!existingLoader) {
+                    const loader = document.createElement('div');
+                    loader.id = 'global-loader';
+                    loader.className = 'global-loader';
+                    loader.innerHTML = `
+                        <div class="global-loader-content">
+                            <div class="loading" style="width: 40px; height: 40px; margin: 0 auto 10px;"></div>
+                            <p>Carregando dados...</p>
+                        </div>
+                    `;
+                    document.body.appendChild(loader);
+                }
+            } else {
+                if (existingLoader) {
+                    existingLoader.remove();
+                }
+            }
+        } else {
+            const textElement = document.getElementById(type + "-text");
+            const loadingElement = document.getElementById(type + "-loading");
+            if (textElement && loadingElement) {
+                textElement.style.display = show ? "none" : "inline";
+                loadingElement.style.display = show ? "inline-block" : "none";
+            }
+        }
+    }
+    
+    function showMessage(elementId, message, type) {
+        const element = document.getElementById(elementId);
+        if (element) {
+            element.textContent = message;
+            element.style.color = type === "success" ? "#28a745" : "#dc3545";
+            element.style.display = "block";
+            setTimeout(() => {
+                element.textContent = "";
+            }, 5000);
+        }
+    }
+
+    // Eventos iniciais
+    document.addEventListener("DOMContentLoaded", async function() {
+        document.getElementById("login-btn").addEventListener("click", handleLogin);
+        document.getElementById("support-btn").addEventListener("click", () => {
+            alert("Para suporte, entre em contato com Thiago Carmo: (81) 99514-3900");
+        });
+        document.getElementById("info-btn").addEventListener("click", showInfoModal);
+        document.getElementById("logout-link").addEventListener("click", logout);
+        document.getElementById("password").addEventListener("keypress", (e) => {
+            if (e.key === "Enter") handleLogin();
+        });
+        // Atualização do avatar no cabeçalho
+        const avatarBtn = document.getElementById('change-avatar-btn');
+        const avatarInput = document.getElementById('header-avatar-input');
+        if (avatarBtn && avatarInput) {
+            avatarBtn.addEventListener('click', function() {
+                avatarInput.click();
+            });
+            avatarInput.addEventListener('change', async function() {
+                if (this.files && this.files[0]) {
+                    showLoading('global', true);
+                    try {
+                        const up = await uploadProfilePhoto(this.files[0]);
+                        if (!up.success) {
+                            alert('Não foi possível atualizar a foto: ' + (up.message || 'Erro desconhecido'));
+                        }
+                    } finally {
+                        showLoading('global', false);
+                    }
+                }
+            });
+        }
+        document
+            .getElementById("ajust-cliente-select")
+            .addEventListener("change", function () {
+                loadClientDetailsForAdjust(this.value);
+            });
+        document.getElementById("username").value = "";
+        document.getElementById("password").value = "";
+        
+        // Restaurar sessão se existir e carregar avatar
+        try {
+            const { data: sessionData } = await supabase.auth.getSession();
+            if (sessionData && sessionData.session && sessionData.session.user) {
+                const u = sessionData.session.user;
+                currentUser = { id: u.id, email: u.email, username: (u.user_metadata && u.user_metadata.username) || u.email };
+                // Apenas mostra dashboard se o usuário já existe E não precisa troca de senha
+                try {
+                    const { data: prof } = await supabase.from('profiles').select('must_change_password').eq('id', u.id).maybeSingle();
+                    if (prof && prof.must_change_password) {
+                        showLogin();
+                        showPasswordModal();
+                    } else {
+                        showDashboard();
+                        await loadUserAvatar();
+                    }
+                } catch (_) { showLogin(); }
+            } else {
+                showLogin();
+            }
+        } catch (e) { console.warn('Sem sessão ativa.', e); }
+        
+        // Set login tab active on init
+        document
+            .querySelector('[onclick="showTab(event, \'login\')"]')
+            ?.click();
+            
+        console.log("✅ Sistema inicializado com sucesso!");
+        console.log("🔗 Conectado ao Supabase:", SUPABASE_URL);
+        // Removido teste de conexão automático para evitar atraso no carregamento inicial
+    });
+</script>
+</body>
+</html>
